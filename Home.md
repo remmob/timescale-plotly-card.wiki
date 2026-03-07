@@ -28,6 +28,58 @@
 | Status Text           | Optional status/tooltip line                                      |
 | Advanced Styling      | Extensive color, font, and layout controls                        |
 
+<!-- BEGIN:ENERGY-SELECTOR-HIGHLIGHT -->
+## ⚡ Quick Highlight: Energy Selector Changes
+
+### Behavior
+- Energy mode uses selector controls for `week`, `month`, and `year`.
+- Year list is dynamic: `2020` to current year.
+- Month and week selectors follow the chosen year.
+- One per-card property for custom visibility: `show_custom_button`.
+
+### Key options
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `energy_time_ranges` | list | `[today, week, month, year, custom]` | Energy mode selector list |
+| `show_custom_button` | boolean | `true` | Show/hide Custom for this card |
+| `select_background_color` | string | button bg | Selector background color |
+| `select_text_color` | string | button text | Selector text color |
+| `select_border_color` | string | button border | Selector border color |
+| `select_active_background_color` | string | active bg | Active selector background |
+| `select_active_border_color` | string | active border | Active selector border |
+| `select_active_text_color` | string | active text | Active selector text |
+| `select_option_background_color` | string | select bg | Dropdown option background |
+| `select_option_text_color` | string | select text | Dropdown option text |
+| `select_label_color` | string | button text | Selector label color |
+| `show_bar_values` | boolean | `true` | Show value labels on energy bar charts (0-values stay hidden by default) |
+| `bar_value_position` | string | `inside` | Position of bar value labels: `inside` or `outside` |
+| `bar_value_decimals` | number | `2` | Number of decimals in bar value labels |
+| `bar_value_min_width_px` | number | `28` | Minimum bar width for horizontal label |
+| `bar_value_font_size` | number | `11` | Bar value label font size |
+| `bar_value_text_color` | string | `bar_value_font_color` | Preferred bar value label text color alias |
+| `bar_value_font_color` | string | `font_color` | Bar value label text color |
+| `totals_decimals` | number | `bar_value_decimals` | Decimals used in totals boxes |
+| `series_total_box_width` | string | `108px` | Fixed width of each totals box |
+
+### Example
+```yaml
+type: custom:timescale-plotly-card
+energy_mode: true
+time_mode: energy_calendar
+energy_time_ranges: [today, week, month, year]
+show_custom_button: false
+
+show_bar_values: true
+bar_value_position: inside
+bar_value_text_color: var(--primary-text-color)
+totals_decimals: 2
+series_total_box_width: 108px
+
+select_background_color: var(--primary-background-color)
+select_text_color: var(--primary-text-color)
+```
+<!-- END:ENERGY-SELECTOR-HIGHLIGHT -->
+
 ---
 
 ## Configuration Options
@@ -50,6 +102,53 @@
 | `default_range`          | Default time range                                               |
 | `auto_refresh`           | Auto-refresh interval (seconds)                                  |
 | ...                      | See README for full list                                         |
+
+### Optional Cross-Card Sync
+
+If you do not want sync, do not set sync keys. Without `sync_group`, each card works independently (original behavior).
+
+| Option | Description |
+|--------|-------------|
+| `sync_group` | Group name used to sync time/range state between cards |
+| `sync_mode` | Sync role: `master`, `follower`, `both`, `off` |
+| `sync_role` | Alias of `sync_mode` |
+
+Master/follower example:
+
+```yaml
+type: custom:timescale-plotly-card
+title: Energie master
+sync_group: energie_sync
+sync_mode: master
+show_time_selector: true
+```
+
+```yaml
+type: custom:timescale-plotly-card
+title: Energie follower
+sync_group: energie_sync
+sync_mode: follower
+show_time_selector: false
+```
+
+### Energy Calendar Mode
+
+Enable with `time_mode: energy_calendar` or `energy_mode: true`.
+
+| Option | Description |
+|--------|-------------|
+| `time_mode` | Set `energy_calendar` for energy calendar behavior |
+| `energy_mode` | Alternative boolean switch for energy calendar mode |
+| `energy_time_ranges` | Selector options in energy mode |
+| `energy_year` / `energy_month` / `energy_day` / `energy_week` | Initial selected calendar values |
+| `energy_bucket` | Bucket size for fixed windows (`15m`, `1h`, `1d`) |
+| `energy_week_start` | Week start day (`0`=Sunday, `1`=Monday, ... `6`=Saturday) |
+| `energy_years_count` | Number of years in `years` range |
+| `energy_years_offset` | Offset for `years` range window |
+| `energy_downsample` | Downsample override for energy mode |
+| `energy_source_type` | Source interpretation: `delta` or `cumulative` |
+| `energy_cumulative_mode` | Cumulative handling mode |
+| `energy_handle_reset` | Handle resets in cumulative counters |
 
 ---
 
@@ -232,6 +331,15 @@ A: Legend is always interactive; at least one series remains visible.
 | yaxis                 | string  | left    | left or right (for separate scale) |
 | type                  | string  | line    | line or bar for this series |
 | tooltip_label_text    | string  | friendly name | Label used in tooltip and status text |
+| show_bar_values       | boolean | true    | Show value labels on bar charts (0-values stay hidden by default) |
+| bar_value_position    | string  | inside  | Label position for bar values: inside or outside |
+| bar_value_decimals    | number  | 2       | Number of decimals shown in bar labels |
+| bar_value_min_width_px| number  | 28      | Minimum bar width for horizontal label (else vertical) |
+| bar_value_font_size   | number  | 11      | Bar label font size |
+| bar_value_text_color  | string  | bar_value_font_color | Preferred bar label text color alias |
+| bar_value_font_color  | string  | font_color | Bar label text color |
+| totals_decimals       | number  | bar_value_decimals | Decimals used in totals boxes |
+| show_total_box        | boolean | true    | Show/hide this series in totals boxes row |
 
 ### Time Selection
 | Option                | Type    | Default | Description |
@@ -241,6 +349,24 @@ A: Legend is always interactive; at least one series remains visible.
 | time_ranges           | list    | [1h,2h,3h,6h,12h,24h,48h,72h,custom] | Which buttons to show |
 | show_custom_button    | boolean | true    | Show/hide custom range button |
 | auto_refresh          | number  | 300     | Auto-refresh interval in seconds |
+| sync_group            | string  | unset   | Enable cross-card sync for cards in same group |
+| sync_mode             | string  | both    | `master`, `follower`, `both`, `off` |
+| sync_role             | string  | both    | Alias for `sync_mode` |
+| time_mode             | string  | unset   | Use `energy_calendar` for energy calendar mode |
+| energy_mode           | boolean | false   | Alternative switch for energy calendar mode |
+| energy_time_ranges    | list    | [today,month,year,week,years,custom] | Energy selector options |
+| energy_year           | number  | current year | Initial energy selector year |
+| energy_month          | number  | current month | Initial energy selector month |
+| energy_day            | number  | current day | Initial energy selector day |
+| energy_week           | number  | current ISO week | Initial energy selector week |
+| energy_bucket         | string  | 1h      | Bucket size in energy mode (`m`, `h`, `d`) |
+| energy_week_start     | number  | 1       | Week start day (`0`-`6`) |
+| energy_years_count    | number  | 8       | Number of years in `years` range |
+| energy_years_offset   | number  | 0       | Offset of years window |
+| energy_downsample     | number  | auto    | Query downsample override in energy mode |
+| energy_source_type    | string  | auto    | `delta` or `cumulative` |
+| energy_cumulative_mode| string  | last    | Cumulative handling mode |
+| energy_handle_reset   | boolean | true    | Handle counter reset behavior |
 
 ### Layout & Margins
 | Option                | Type    | Default | Description |
@@ -277,6 +403,16 @@ A: Legend is always interactive; at least one series remains visible.
 | button_hover_color        | string | var(--secondary-background-color) | Button hover background |
 | button_hover_text_color   | string | var(--primary-text-color) | Button hover text |
 | button_active_text_color  | string | white | Button active text |
+| select_background_color   | string | button_background_color | Energy select background |
+| select_border_color       | string | button_border_color | Energy select border |
+| select_text_color         | string | button_text_color | Energy select text color |
+| select_active_background_color | string | button_active_color | Active energy select background |
+| select_active_border_color | string | button_active_color | Active energy select border |
+| select_active_text_color  | string | button_active_text_color | Active energy select text |
+| select_option_background_color | string | select_background_color | Energy dropdown option background |
+| select_option_text_color  | string | select_text_color | Energy dropdown option text |
+| select_label_color        | string | button_text_color | Energy selector label color |
+| series_total_box_width    | string | 108px | Fixed width of each totals box |
 
 ### Custom Range Styling
 | Option                | Type    | Default | Description |
@@ -402,6 +538,16 @@ A: Legend is always interactive; at least one series remains visible.
 | button_hover_color        | string | var(--secondary-background-color) | Button hover background |
 | button_hover_text_color   | string | var(--primary-text-color) | Button hover text |
 | button_active_text_color  | string | white | Button active text |
+| select_background_color   | string | button_background_color | Energy select background |
+| select_border_color       | string | button_border_color | Energy select border |
+| select_text_color         | string | button_text_color | Energy select text color |
+| select_active_background_color | string | button_active_color | Active energy select background |
+| select_active_border_color | string | button_active_color | Active energy select border |
+| select_active_text_color  | string | button_active_text_color | Active energy select text |
+| select_option_background_color | string | select_background_color | Energy dropdown option background |
+| select_option_text_color  | string | select_text_color | Energy dropdown option text |
+| select_label_color        | string | button_text_color | Energy selector label color |
+| series_total_box_width    | string | 108px | Fixed width of each totals box |
 
 ### Custom Range Styling
 | Option                | Type    | Default | Description |
